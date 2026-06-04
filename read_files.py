@@ -58,10 +58,14 @@ class ReadFiles:
                     print(f"❌ Error procesando {archivo}: {e}")
                     fallidos.append(archivo)
 
-            df_operations = DfOperatios(df)
-            df_operations.calculate_stats()
-            df_clean = df_operations.clean_df()
-            print(f'\nDataframe\n: {df_clean}')
+        df_operations = DfOperatios(df)
+        df_operations.calculate_stats()
+        df_clean = df_operations.clean_df()
+        print(f'\nDataframe\n: {df_clean}')
+
+        df_operations.concentracion_gastos()
+        df_operations.tendencia_gastos()
+        df_operations.predecir_gastos()
 
         print(f"\n{'='*40}")
         print(f"✅ Archivos procesados exitosamente: {exitosos}")

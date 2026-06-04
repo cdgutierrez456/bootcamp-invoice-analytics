@@ -139,4 +139,20 @@ def csv_a_dataframe(csv):
     # Leer el CSV en un DataFrame con los tipos especificados
     df_temp = pd.read_csv(StringIO(csv), delimiter=";", dtype=dtype_cols)
 
+    # Normalizar monedas: convertir cualquier variación a las 3 válidas
+    # Mapeo de patrones comunes a las formas estándar
+    def normalizar_moneda(valor):
+        valor_lower = str(valor).lower().strip()
+        if any(x in valor_lower for x in ["eur", "euro"]):
+            return "euros"
+        elif any(x in valor_lower for x in ["usd", "dolar", "americano"]):
+            return "dolares"
+        elif any(x in valor_lower for x in ["cop", "peso", "colombiano"]):
+            return "pesos"
+        else:
+            return valor  # Mantener original si no encaja en ningún patrón
+
+    if "moneda" in df_temp.columns:
+        df_temp["moneda"] = df_temp["moneda"].apply(normalizar_moneda)
+
     return df_temp
