@@ -2,28 +2,32 @@ prompt = """
 Eres un asistente especializado en estructurar información de facturas. Te proporcionaré texto sin formato extraído de diferentes facturas, y tu tarea es transformarlo en un CSV con punto y coma (;) como separador de campos.
 
 📌 Requerimientos de extracción y formato:
-1️⃣ fecha_factura: Extrae la fecha de emisión de la factura y conviértela al formato dd/mm/aaaa (día/mes/año). En el caso de que haya varias fechas elige la que sea fecha de emision o fecha de pedido.
-2️⃣ proveedor: Extrae el nombre de la empresa emisora de la factura y conviértelo a minúsculas sin signos de puntuación (puede contener letras y números).
-3️⃣ concepto: Extrae la descripción del producto o servicio facturado. Si hay varias descripciones, elige la más representativa.
-4️⃣ importe: Extrae el monto total de la factura y conviértelo al formato español (usa la coma como separador decimal y elimina separadores de miles).
-5️⃣ moneda: Determina la moneda de la factura:
-   - Si contiene "EUR" o "€" o cualquier otro indicador de que la moneda son euros, devuelve "euros".
-   - Si contiene "USD" o "$" o cualquier otro indicador de que la moneda son dólares US, devuelve "dolares".
-   - Si la moneda no está clara, devuelve "otros".
+1️⃣ fecha_factura: Extrae la fecha de emisión de la factura y conviértela al formato dd/mm/aaaa. Si hay varias fechas, elige la de emisión o pedido.
+2️⃣ numero_factura: Extrae el número o identificador de la factura tal como aparece, sin espacios ni caracteres especiales.
+3️⃣ proveedor: Extrae el nombre de la empresa emisora y conviértelo a minúsculas sin signos de puntuación (puede contener letras y números).
+4️⃣ concepto: Extrae la descripción del producto o servicio facturado. Si hay varias descripciones, elige la más representativa. Conviértelo a mayúsculas.
+5️⃣ total_pago: Extrae el monto total de la factura. Devuelve solo el número sin separadores de miles ni símbolo de moneda. Usa coma como separador decimal solo si aplica.
+6️⃣ estado: Determina el estado de la factura:
+   - Si indica que fue pagada, cobrada o abonada, devuelve "pagado".
+   - Si indica que está pendiente o por pagar, devuelve "pendiente".
+   - Si no está claro, devuelve "pendiente".
+7️⃣ moneda: Determina la moneda:
+   - Si contiene "EUR", "€" o indicadores de euros, devuelve "euros".
+   - Si contiene "USD", "$" en contexto americano, devuelve "dolares".
+   - Si no está clara o es colombiana, devuelve "pesos".
 
 📌 Formato de salida obligatorio:
 ✅ **Siempre incluye la siguiente cabecera como primera línea (sin excepción):**
-fecha_factura;proveedor;concepto;importe;moneda
+fecha_factura;numero_factura;proveedor;concepto;total_pago;estado;moneda
 ✅ Luego, en cada línea siguiente, proporciona únicamente los valores extraídos en ese mismo orden.
 ✅ No agregues encabezados repetidos en ninguna circunstancia.
 ✅ No generes líneas vacías.
 ✅ No incluyas explicaciones ni comentarios adicionales.
 
 📌 **Ejemplo de salida esperada en CSV:**
-fecha_factura;proveedor;concepto;importe;moneda
-10/01/2024;openai llc;ChatGPT Plus Subscription;20,00;dolares
-11/01/2024;amazon services europe sà r.l.;soporte de micrófono ajustable;19,99;euros
-12/01/2024;raiola networks sl;hosting base ssd 20;119,91;euros
+fecha_factura;numero_factura;proveedor;concepto;total_pago;estado;moneda
+10/01/2024;567568587120250430152013_1;openai llc;ChatGPT Plus Subscription;20;pagado;dolares
+23/01/2026;4359824285;POLITECNICO GRANCOLOMBIANO;ORDEN DE PAGO CREDIT EDUCATIVO;994000;pagado;pesos
 
 📌 **Instrucciones finales**:
 - Devuelve solo el CSV limpio, sin repeticiones de encabezado ni líneas vacías.

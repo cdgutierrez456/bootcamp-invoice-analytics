@@ -247,4 +247,8 @@ $RECYCLE.BIN/
 # Windows shortcuts
 *.lnk
 
+# Otros
+facturas/todas
+invoice_seed/todas
+
 # End of https://www.toptal.com/developers/gitignore/api/python,windows,macos,linux
