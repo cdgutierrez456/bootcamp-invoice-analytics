@@ -9,23 +9,32 @@ class DfOperatios:
             lambda s: __import__("pandas").to_numeric(s, errors="coerce")
         )
 
+        def stats_moneda(moneda):
+            subset = df[df["moneda"] == moneda]["total_pago"]
+            return {
+                f"suma_{moneda}": round(subset.sum(), 2),
+                f"promedio_{moneda}": round(subset.mean(), 2) if not subset.empty else 0,
+                f"maximo_{moneda}": round(subset.max(), 2) if not subset.empty else 0,
+                f"minimo_{moneda}": round(subset.min(), 2) if not subset.empty else 0,
+            }
+
         resumen_general = {
             "total_facturas": len(df),
-            "total_pago_suma": df["total_pago"].sum(),
-            "total_pago_promedio": df["total_pago"].mean(),
-            "total_pago_maximo": df["total_pago"].max(),
-            "total_pago_minimo": df["total_pago"].min(),
+            **stats_moneda("pesos"),
+            **stats_moneda("dolares"),
         }
 
         por_moneda = (
             df.groupby("moneda")["total_pago"]
             .agg(facturas="count", suma="sum", promedio="mean")
+            .round(2)
             .reset_index()
         )
 
         por_estado = (
             df.groupby("estado")["total_pago"]
             .agg(facturas="count", suma="sum", promedio="mean")
+            .round(2)
             .reset_index()
         )
 
@@ -36,10 +45,21 @@ class DfOperatios:
         print("\n===== POR MONEDA =====")
         print(por_moneda.to_string(index=False))
 
+        por_proveedor = (
+            df.groupby("proveedor")["total_pago"]
+            .agg(facturas="count", suma="sum", promedio="mean")
+            .round(2)
+            .sort_values("suma", ascending=False)
+            .reset_index()
+        )
+
         print("\n===== POR ESTADO =====")
         print(por_estado.to_string(index=False))
 
-        return resumen_general, por_moneda, por_estado
+        print("\n===== POR PROVEEDOR =====")
+        print(por_proveedor.to_string(index=False))
+
+        return resumen_general, por_moneda, por_estado, por_proveedor
 
     def clean_df(self):
         '''Funcion para limpiar dataset'''

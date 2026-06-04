@@ -13,6 +13,8 @@ class ReadFiles:
     def read_documents(self):
         # Crear un DataFrame vacío para almacenar todas las facturas
         df = pd.DataFrame()
+        exitosos = 0
+        fallidos = []
 
         # Recorrer todas las carpetas dentro de la carpeta "facturas"
         for carpeta in sorted(os.listdir("./facturas")):
@@ -30,28 +32,44 @@ class ReadFiles:
                 # Validar el tipo de archivo: PDF o imagen
                 extension = os.path.splitext(ruta_archivo)[1].lower()
 
-                if extension == ".pdf":
-                    # Extraer texto del PDF (proceso normal)
-                    texto_no_estructurado = funciones.extraer_texto_pdf(ruta_archivo)
-                elif extension in (".png", ".jpg", ".jpeg"):
-                    # Extraer texto de la imagen (OCR local, con OpenAI como respaldo)
-                    texto_no_estructurado = funciones.extraer_texto_imagen(ruta_archivo)
-                else:
-                    print(f"⏭️ Formato no soportado, se omite: {ruta_archivo}")
-                    continue
+                try:
+                    if extension == ".pdf":
+                        texto_no_estructurado = funciones.extraer_texto_pdf(ruta_archivo)
+                    elif extension in (".png", ".jpg", ".jpeg"):
+                        texto_no_estructurado = funciones.extraer_texto_imagen(ruta_archivo)
+                    else:
+                        print(f"⏭️ Formato no soportado, se omite: {ruta_archivo}")
+                        continue
 
-                # Estructurar el texto de la factura
-                texto_estructurado = funciones.estructurar_texto(texto_no_estructurado)
+                    # Estructurar el texto de la factura
+                    texto_estructurado = funciones.estructurar_texto(texto_no_estructurado)
 
-                # Convertir texto estructurado en dataframe
-                df_factura = funciones.csv_a_dataframe(texto_estructurado)
+                    if texto_estructurado.strip().lower() == "error":
+                        raise ValueError("El modelo no pudo estructurar el contenido.")
 
-                # Anexar el dataframe de la factura al dataframe general
-                df = pd.concat([df, df_factura], ignore_index=True)
+                    # Convertir texto estructurado en dataframe
+                    df_factura = funciones.csv_a_dataframe(texto_estructurado)
+
+                    # Anexar el dataframe de la factura al dataframe general
+                    df = pd.concat([df, df_factura], ignore_index=True)
+                    exitosos += 1
+
+                except Exception as e:
+                    print(f"❌ Error procesando {archivo}: {e}")
+                    fallidos.append(archivo)
+
             df_operations = DfOperatios(df)
             df_operations.calculate_stats()
             df_clean = df_operations.clean_df()
             print(f'\nDataframe\n: {df_clean}')
+
+        print(f"\n{'='*40}")
+        print(f"✅ Archivos procesados exitosamente: {exitosos}")
+        print(f"❌ Archivos que no se pudieron procesar: {len(fallidos)}")
+        if fallidos:
+            for nombre in fallidos:
+                print(f"   - {nombre}")
+        print('='*40)
 
         # Guardar el DataFrame final en una bbdd sqlite
         # Crear una conexión a la base de datos SQLite

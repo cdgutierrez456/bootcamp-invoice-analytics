@@ -1,4 +1,5 @@
 import openai
+import re
 import fitz  # PyMuPDF
 import base64
 import pytesseract
@@ -122,6 +123,18 @@ def csv_a_dataframe(csv):
         "estado": str,
         "moneda": str,
     }
+
+    # Corregir filas donde el LLM usó un separador incorrecto (coma o "$")
+    # antes de una palabra conocida de estado o moneda, en vez de ";".
+    # Ej: "92909,pagado" → "92909;pagado"  |  "pagado$dolares" → "pagado;dolares"
+    # No afecta a la coma decimal de total_pago (ej. "60,44") porque "44"
+    # no es una palabra de estado/moneda.
+    lineas_corregidas = []
+    for linea in csv.splitlines():
+        linea = re.sub(r"[,$]\s*(pagado|pendiente)\b", r";\1", linea, flags=re.IGNORECASE)
+        linea = re.sub(r"[,$]\s*(pesos|dolares|euros)\b", r";\1", linea, flags=re.IGNORECASE)
+        lineas_corregidas.append(linea)
+    csv = "\n".join(lineas_corregidas)
 
     # Leer el CSV en un DataFrame con los tipos especificados
     df_temp = pd.read_csv(StringIO(csv), delimiter=";", dtype=dtype_cols)
